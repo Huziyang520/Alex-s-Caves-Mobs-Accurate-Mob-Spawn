@@ -1,6 +1,6 @@
 package com.Huziyang520.alexscavessaccuratemobspawn.mixin;
 
-import com.Huziyang520.alexscavessaccuratemobspawn.spawn.NaturalSpawnHandler;
+import com.Huziyang520.alexscavessaccuratemobspawn.SpawnEventHandler;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.LevelAccessor;
@@ -35,7 +35,7 @@ public abstract class MobSpawnCheckMixin {
         if (!cir.getReturnValueZ()) {
             return;
         }
-        if (NaturalSpawnHandler.shouldVoidBeforeAdding((Mob) (Object) this, level, spawnType)) {
+        if (SpawnEventHandler.shouldVoidBeforeAdding((Mob) (Object) this, level, spawnType)) {
             cir.setReturnValue(false);
         }
     }

@@ -17,7 +17,6 @@ public class alexscavessaccuratemobspawn {
     public alexscavessaccuratemobspawn(FMLJavaModLoadingContext context) {
         ConfigMigration.run();
         context.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
-        SpawnWeightManager.apply();
 
         if (ModList.get().isLoaded("neoconfigurationscreenport")) {
             DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientConfigScreen.register(MOD_ID));

@@ -70,7 +70,7 @@ final class ConfigMigration {
             if (applied > 0) {
                 alexscavessaccuratemobspawn.LOGGER.info("Inherited {} multiplier values from {}", applied, LEGACY_FILE);
             }
-        } catch (RuntimeException | IOException e) {
+        } catch (RuntimeException e) {
             alexscavessaccuratemobspawn.LOGGER.warn("Could not inherit legacy config values", e);
         }
     }
@@ -83,15 +83,15 @@ final class ConfigMigration {
             if (multipliers == null) {
                 return result;
             }
-            for (String section : multipliers.keySet()) {
-                Object child = multipliers.get(section);
+            for (com.electronwill.nightconfig.core.UnmodifiableConfig.Entry section : multipliers.entrySet()) {
+                Object child = section.getValue();
                 if (!(child instanceof CommentedConfig group)) {
                     continue;
                 }
-                for (String key : group.keySet()) {
-                    Object value = group.get(key);
+                for (com.electronwill.nightconfig.core.UnmodifiableConfig.Entry key : group.entrySet()) {
+                    Object value = key.getValue();
                     if (value instanceof Number number) {
-                        result.put(section + "." + key, number.doubleValue());
+                        result.put(section.getKey() + "." + key.getKey(), number.doubleValue());
                     }
                 }
             }

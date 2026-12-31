@@ -1,6 +1,6 @@
 package com.Huziyang520.alexscavessaccuratemobspawn.mixin;
 
-import com.Huziyang520.alexscavessaccuratemobspawn.spawn.NaturalSpawnHandler;
+import com.Huziyang520.alexscavessaccuratemobspawn.SpawnEventHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -34,14 +34,14 @@ public abstract class AlexsCavesEggBlockMixin {
     @Inject(method = "spawnDinosaurs", at = @At("HEAD"), remap = false)
     private void aams$beginWorldGenHatch(Level level, BlockPos pos, BlockState state, CallbackInfo ci) {
         if (isWorldGenEgg(state)) {
-            NaturalSpawnHandler.beginWorldgenSpawn();
+            SpawnEventHandler.beginWorldgenSpawn();
         }
     }
 
     @Inject(method = "spawnDinosaurs", at = @At("RETURN"), remap = false)
     private void aams$endWorldGenHatch(Level level, BlockPos pos, BlockState state, CallbackInfo ci) {
         if (isWorldGenEgg(state)) {
-            NaturalSpawnHandler.endWorldgenSpawn();
+            SpawnEventHandler.endWorldgenSpawn();
         }
     }
 

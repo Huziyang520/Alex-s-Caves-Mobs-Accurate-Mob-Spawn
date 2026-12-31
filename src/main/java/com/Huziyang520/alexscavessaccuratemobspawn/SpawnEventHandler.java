@@ -33,7 +33,7 @@ public final class SpawnEventHandler {
     private static final Set<Entity> PRE_JUDGED = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
     private static final Set<Entity> WORLDGEN_CREATED = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
     private static final ThreadLocal<Integer> WORLDGEN_DEPTH = ThreadLocal.withInitial(() -> 0);
-    private static final Queue<PendingExtra> PENDING = new ConcurrentLinkedQueue<>();
+    private static final Queue<Object> PENDING = new ConcurrentLinkedQueue<>();
 
     private SpawnEventHandler() {
     }

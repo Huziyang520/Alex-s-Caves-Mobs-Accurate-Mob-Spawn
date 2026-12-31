@@ -1,5 +1,6 @@
 package com.Huziyang520.alexscavessaccuratemobspawn.spawn;
 
+import com.Huziyang520.alexscavessaccuratemobspawn.SpawnEventHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
@@ -62,7 +63,7 @@ public final class ExtraSpawnDriver {
     private static final Set<Mob> OUR_EXTRAS =
             Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
 
-    static void markExtra(Mob mob) {
+    public static void markExtra(Mob mob) {
         OUR_EXTRAS.add(mob);
     }
 
@@ -129,12 +130,12 @@ public final class ExtraSpawnDriver {
             }
 
             mob.moveTo(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D, random.nextFloat() * 360.0F, 0.0F);
-            NaturalSpawnHandler.beginModuleSpawn(mob);
+            SpawnEventHandler.beginModuleSpawn(mob);
             try {
                 mob.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.NATURAL, null, null);
                 level.addFreshEntityWithPassengers(mob);
             } finally {
-                NaturalSpawnHandler.endModuleSpawn(mob);
+                SpawnEventHandler.endModuleSpawn(mob);
             }
             OUR_EXTRAS.add(mob);
             return true;

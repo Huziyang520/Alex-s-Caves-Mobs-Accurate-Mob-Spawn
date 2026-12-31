@@ -1,6 +1,6 @@
 package com.Huziyang520.alexscavessaccuratemobspawn.mixin;
 
-import com.Huziyang520.alexscavessaccuratemobspawn.spawn.NaturalSpawnHandler;
+import com.Huziyang520.alexscavessaccuratemobspawn.SpawnEventHandler;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -24,11 +24,11 @@ public abstract class AlexsCavesRoostFeatureMixin {
 
     @Inject(method = "place", at = @At("HEAD"), remap = false)
     private void aams$beginRoost(FeaturePlaceContext<?> context, CallbackInfoReturnable<Boolean> cir) {
-        NaturalSpawnHandler.beginWorldgenSpawn();
+        SpawnEventHandler.beginWorldgenSpawn();
     }
 
     @Inject(method = "place", at = @At("RETURN"), remap = false)
     private void aams$endRoost(FeaturePlaceContext<?> context, CallbackInfoReturnable<Boolean> cir) {
-        NaturalSpawnHandler.endWorldgenSpawn();
+        SpawnEventHandler.endWorldgenSpawn();
     }
 }

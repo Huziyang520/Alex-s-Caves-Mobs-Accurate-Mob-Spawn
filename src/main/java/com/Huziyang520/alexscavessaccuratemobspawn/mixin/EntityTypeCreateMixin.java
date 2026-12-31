@@ -1,6 +1,6 @@
 package com.Huziyang520.alexscavessaccuratemobspawn.mixin;
 
-import com.Huziyang520.alexscavessaccuratemobspawn.spawn.NaturalSpawnHandler;
+import com.Huziyang520.alexscavessaccuratemobspawn.SpawnEventHandler;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
@@ -25,6 +25,6 @@ public abstract class EntityTypeCreateMixin {
             method = "create(Lnet/minecraft/world/level/Level;)Lnet/minecraft/world/entity/Entity;",
             at = @At("RETURN"))
     private void aams$stampWorldGenCreation(Level level, CallbackInfoReturnable<Entity> cir) {
-        NaturalSpawnHandler.recordWorldgenCreated(cir.getReturnValue());
+        SpawnEventHandler.recordWorldgenCreated(cir.getReturnValue());
     }
 }

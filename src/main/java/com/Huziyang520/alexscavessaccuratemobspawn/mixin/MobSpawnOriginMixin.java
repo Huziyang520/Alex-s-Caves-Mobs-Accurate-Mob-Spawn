@@ -1,6 +1,6 @@
 package com.Huziyang520.alexscavessaccuratemobspawn.mixin;
 
-import com.Huziyang520.alexscavessaccuratemobspawn.spawn.NaturalSpawnHandler;
+import com.Huziyang520.alexscavessaccuratemobspawn.SpawnEventHandler;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.Mob;
@@ -42,6 +42,6 @@ public abstract class MobSpawnOriginMixin {
     private void aams$recordSpawnOrigin(ServerLevelAccessor level, DifficultyInstance difficulty,
                                         MobSpawnType spawnType, SpawnGroupData spawnGroupData, CompoundTag dataTag,
                                         CallbackInfoReturnable<SpawnGroupData> cir) {
-        NaturalSpawnHandler.recordOrigin((Mob) (Object) this, spawnType);
+        SpawnEventHandler.recordOrigin((Mob) (Object) this, spawnType);
     }
 }
