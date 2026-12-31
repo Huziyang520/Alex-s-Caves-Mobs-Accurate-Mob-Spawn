@@ -73,76 +73,97 @@ public class Config {
     public static final ForgeConfigSpec.DoubleValue LUXTRUCTOSAURUS;
     public static final ForgeConfigSpec.DoubleValue TREMORZILLA;
 
+    public static final ForgeConfigSpec.BooleanValue REAL_FREQUENCY;
+    public static final ForgeConfigSpec.IntValue MAX_EXTRA_COPIES;
+    public static final ForgeConfigSpec.IntValue MAX_NEARBY_EXTRA_MOBS;
+    public static final ForgeConfigSpec.IntValue MAX_EXTRA_GROUP_SIZE;
+    public static final ForgeConfigSpec.IntValue MAX_EXTRA_ATTEMPTS_PER_TICK;
+    public static final ForgeConfigSpec.IntValue EXTRA_SPAWN_RADIUS;
+    public static final ForgeConfigSpec.IntValue CONFIG_VERSION;
+
     public static final ForgeConfigSpec SPEC;
 
-    // Lookup map: entity registry name -> config value
     private static final Map<String, ForgeConfigSpec.DoubleValue> MULTIPLIER_MAP = new HashMap<>();
 
-    static {
-        BUILDER.push("spawn_multipliers");
+    private static ForgeConfigSpec.DoubleValue define(String key, String comment) {
+        return BUILDER.comment(comment).defineInRange(key, 1.0D, 0.0D, 10.0D);
+    }
 
+    static {
+        BUILDER.push("general");
+        CONFIG_VERSION = BUILDER.comment("Internal marker for one-time config migration.").defineInRange("configVersion", 2, 0, Integer.MAX_VALUE);
+        REAL_FREQUENCY = BUILDER.comment("When true, values above 1.0 also scale natural spawn frequency via spawn weights.").define("realFrequency", true);
+        MAX_EXTRA_COPIES = BUILDER.comment("Cap on extra copies per natural spawn.").defineInRange("maxExtraCopies", 16, 0, 50);
+        MAX_NEARBY_EXTRA_MOBS = BUILDER.comment("Cap on extra living mobs near a spawn point.").defineInRange("maxNearbyExtraMobs", 64, 0, 256);
+        MAX_EXTRA_GROUP_SIZE = BUILDER.comment("Cap on extra individuals allowed in one natural spawn group.").defineInRange("maxExtraGroupSize", 32, 0, 100);
+        MAX_EXTRA_ATTEMPTS_PER_TICK = BUILDER.comment("Maximum extra natural spawn attempts per server tick.").defineInRange("maxExtraAttemptsPerTick", 8, 1, 64);
+        EXTRA_SPAWN_RADIUS = BUILDER.comment("Radius in blocks around the origin for extra placement attempts.").defineInRange("extraSpawnRadius", 24, 2, 64);
+        BUILDER.pop();
+
+        BUILDER.push("spawn_multipliers");
+        BUILDER.comment("Spawn multiplier per entity: 0 disables, 1 keeps vanilla, above 1 spawns extra copies.");
         BUILDER.push("magnetic_caves");
-        MAGNETRON = BUILDER.comment("Spawn rate multiplier for Magnetron (magnetic caves). Default: 1.0").defineInRange("magnetron", 1.0D, 0.0D, 10.0D);
-        TELETOR = BUILDER.comment("Spawn rate multiplier for Teletor (magnetic caves). Default: 1.0").defineInRange("teletor", 1.0D, 0.0D, 10.0D);
-        BOUNDROID = BUILDER.comment("Spawn rate multiplier for Boundroid (magnetic caves). Default: 1.0").defineInRange("boundroid", 1.0D, 0.0D, 10.0D);
-        FERROUSLIME = BUILDER.comment("Spawn rate multiplier for Ferrouslime (magnetic caves). Default: 1.0").defineInRange("ferrouslime", 1.0D, 0.0D, 10.0D);
-        NOTOR = BUILDER.comment("Spawn rate multiplier for Notor (magnetic caves). Default: 1.0").defineInRange("notor", 1.0D, 0.0D, 10.0D);
+        MAGNETRON = define("magnetron", "Spawn rate multiplier for Magnetron (magnetic caves). Default: 1.0");
+        TELETOR = define("teletor", "Spawn rate multiplier for Teletor (magnetic caves). Default: 1.0");
+        BOUNDROID = define("boundroid", "Spawn rate multiplier for Boundroid (magnetic caves). Default: 1.0");
+        FERROUSLIME = define("ferrouslime", "Spawn rate multiplier for Ferrouslime (magnetic caves). Default: 1.0");
+        NOTOR = define("notor", "Spawn rate multiplier for Notor (magnetic caves). Default: 1.0");
         BUILDER.pop();
 
         BUILDER.push("toxic_caves");
-        GAMMAROACH = BUILDER.comment("Spawn rate multiplier for Gammaroach (toxic caves). Default: 1.0").defineInRange("gammaroach", 1.0D, 0.0D, 10.0D);
-        BRAINIAC = BUILDER.comment("Spawn rate multiplier for Brainiac (toxic caves). Default: 1.0").defineInRange("brainiac", 1.0D, 0.0D, 10.0D);
-        NUCLEEPER = BUILDER.comment("Spawn rate multiplier for Nucleeper (toxic caves). Default: 1.0").defineInRange("nucleeper", 1.0D, 0.0D, 10.0D);
-        RAYCAT = BUILDER.comment("Spawn rate multiplier for Raycat (toxic caves). Default: 1.0").defineInRange("raycat", 1.0D, 0.0D, 10.0D);
-        RADGILL = BUILDER.comment("Spawn rate multiplier for Radgill (toxic caves). Default: 1.0").defineInRange("radgill", 1.0D, 0.0D, 10.0D);
+        GAMMAROACH = define("gammaroach", "Spawn rate multiplier for Gammaroach (toxic caves). Default: 1.0");
+        BRAINIAC = define("brainiac", "Spawn rate multiplier for Brainiac (toxic caves). Default: 1.0");
+        NUCLEEPER = define("nucleeper", "Spawn rate multiplier for Nucleeper (toxic caves). Default: 1.0");
+        RAYCAT = define("raycat", "Spawn rate multiplier for Raycat (toxic caves). Default: 1.0");
+        RADGILL = define("radgill", "Spawn rate multiplier for Radgill (toxic caves). Default: 1.0");
         BUILDER.pop();
 
         BUILDER.push("primordial_caves");
-        SUBTERRANODON = BUILDER.comment("Spawn rate multiplier for Subterranodon (primordial caves). Default: 1.0").defineInRange("subterranodon", 1.0D, 0.0D, 10.0D);
-        VALLUMRAPTOR = BUILDER.comment("Spawn rate multiplier for Vallumraptor (primordial caves). Default: 1.0").defineInRange("vallumraptor", 1.0D, 0.0D, 10.0D);
-        GROTTOCERATOPS = BUILDER.comment("Spawn rate multiplier for Grottoceratops (primordial caves). Default: 1.0").defineInRange("grottoceratops", 1.0D, 0.0D, 10.0D);
-        TREMORSAURUS = BUILDER.comment("Spawn rate multiplier for Tremorsaurus (primordial caves). Default: 1.0").defineInRange("tremorsaurus", 1.0D, 0.0D, 10.0D);
-        RELICHEIRUS = BUILDER.comment("Spawn rate multiplier for Relicheirus (primordial caves). Default: 1.0").defineInRange("relicheirus", 1.0D, 0.0D, 10.0D);
-        ATLATITAN = BUILDER.comment("Spawn rate multiplier for Atlatitan (primordial caves). Default: 1.0").defineInRange("atlatitan", 1.0D, 0.0D, 10.0D);
-        TRILOCARIS = BUILDER.comment("Spawn rate multiplier for Trilocaris (primordial caves). Default: 1.0").defineInRange("trilocaris", 1.0D, 0.0D, 10.0D);
+        SUBTERRANODON = define("subterranodon", "Spawn rate multiplier for Subterranodon (primordial caves). Default: 1.0");
+        VALLUMRAPTOR = define("vallumraptor", "Spawn rate multiplier for Vallumraptor (primordial caves). Default: 1.0");
+        GROTTOCERATOPS = define("grottoceratops", "Spawn rate multiplier for Grottoceratops (primordial caves). Default: 1.0");
+        TREMORSAURUS = define("tremorsaurus", "Spawn rate multiplier for Tremorsaurus (primordial caves). Default: 1.0");
+        RELICHEIRUS = define("relicheirus", "Spawn rate multiplier for Relicheirus (primordial caves). Default: 1.0");
+        ATLATITAN = define("atlatitan", "Spawn rate multiplier for Atlatitan (primordial caves). Default: 1.0");
+        TRILOCARIS = define("trilocaris", "Spawn rate multiplier for Trilocaris (primordial caves). Default: 1.0");
         BUILDER.pop();
 
         BUILDER.push("abyssal_chasm");
-        DEEP_ONE = BUILDER.comment("Spawn rate multiplier for Deep One (abyssal chasm). Default: 1.0").defineInRange("deep_one", 1.0D, 0.0D, 10.0D);
-        DEEP_ONE_KNIGHT = BUILDER.comment("Spawn rate multiplier for Deep One Knight (abyssal chasm). Default: 1.0").defineInRange("deep_one_knight", 1.0D, 0.0D, 10.0D);
-        DEEP_ONE_MAGE = BUILDER.comment("Spawn rate multiplier for Deep One Mage (abyssal chasm). Default: 1.0").defineInRange("deep_one_mage", 1.0D, 0.0D, 10.0D);
-        LANTERNFISH = BUILDER.comment("Spawn rate multiplier for Lanternfish (abyssal chasm). Default: 1.0").defineInRange("lanternfish", 1.0D, 0.0D, 10.0D);
-        HULLBREAKER = BUILDER.comment("Spawn rate multiplier for Hullbreaker (abyssal chasm). Default: 1.0").defineInRange("hullbreaker", 1.0D, 0.0D, 10.0D);
-        TRIPODFISH = BUILDER.comment("Spawn rate multiplier for Tripodfish (abyssal chasm). Default: 1.0").defineInRange("tripodfish", 1.0D, 0.0D, 10.0D);
-        SEA_PIG = BUILDER.comment("Spawn rate multiplier for Sea Pig (abyssal chasm). Default: 1.0").defineInRange("sea_pig", 1.0D, 0.0D, 10.0D);
-        GOSSAMER_WORM = BUILDER.comment("Spawn rate multiplier for Gossamer Worm (abyssal chasm). Default: 1.0").defineInRange("gossamer_worm", 1.0D, 0.0D, 10.0D);
-        MINE_GUARDIAN = BUILDER.comment("Spawn rate multiplier for Mine Guardian (abyssal chasm). Default: 1.0").defineInRange("mine_guardian", 1.0D, 0.0D, 10.0D);
+        DEEP_ONE = define("deep_one", "Spawn rate multiplier for Deep One (abyssal chasm). Default: 1.0");
+        DEEP_ONE_KNIGHT = define("deep_one_knight", "Spawn rate multiplier for Deep One Knight (abyssal chasm). Default: 1.0");
+        DEEP_ONE_MAGE = define("deep_one_mage", "Spawn rate multiplier for Deep One Mage (abyssal chasm). Default: 1.0");
+        LANTERNFISH = define("lanternfish", "Spawn rate multiplier for Lanternfish (abyssal chasm). Default: 1.0");
+        HULLBREAKER = define("hullbreaker", "Spawn rate multiplier for Hullbreaker (abyssal chasm). Default: 1.0");
+        TRIPODFISH = define("tripodfish", "Spawn rate multiplier for Tripodfish (abyssal chasm). Default: 1.0");
+        SEA_PIG = define("sea_pig", "Spawn rate multiplier for Sea Pig (abyssal chasm). Default: 1.0");
+        GOSSAMER_WORM = define("gossamer_worm", "Spawn rate multiplier for Gossamer Worm (abyssal chasm). Default: 1.0");
+        MINE_GUARDIAN = define("mine_guardian", "Spawn rate multiplier for Mine Guardian (abyssal chasm). Default: 1.0");
         BUILDER.pop();
 
         BUILDER.push("forlorn_hollows");
-        GLOOMOTH = BUILDER.comment("Spawn rate multiplier for Gloomoth (forlorn hollows). Default: 1.0").defineInRange("gloomoth", 1.0D, 0.0D, 10.0D);
-        UNDERZEALOT = BUILDER.comment("Spawn rate multiplier for Underzealot (forlorn hollows). Default: 1.0").defineInRange("underzealot", 1.0D, 0.0D, 10.0D);
-        CORRODENT = BUILDER.comment("Spawn rate multiplier for Corrodent (forlorn hollows). Default: 1.0").defineInRange("corrodent", 1.0D, 0.0D, 10.0D);
-        VESPER = BUILDER.comment("Spawn rate multiplier for Vesper (forlorn hollows). Default: 1.0").defineInRange("vesper", 1.0D, 0.0D, 10.0D);
-        WATCHER = BUILDER.comment("Spawn rate multiplier for Watcher (forlorn hollows). Default: 1.0").defineInRange("watcher", 1.0D, 0.0D, 10.0D);
-        FORSAKEN = BUILDER.comment("Spawn rate multiplier for Forsaken (forlorn hollows). Default: 1.0").defineInRange("forsaken", 1.0D, 0.0D, 10.0D);
+        GLOOMOTH = define("gloomoth", "Spawn rate multiplier for Gloomoth (forlorn hollows). Default: 1.0");
+        UNDERZEALOT = define("underzealot", "Spawn rate multiplier for Underzealot (forlorn hollows). Default: 1.0");
+        CORRODENT = define("corrodent", "Spawn rate multiplier for Corrodent (forlorn hollows). Default: 1.0");
+        VESPER = define("vesper", "Spawn rate multiplier for Vesper (forlorn hollows). Default: 1.0");
+        WATCHER = define("watcher", "Spawn rate multiplier for Watcher (forlorn hollows). Default: 1.0");
+        FORSAKEN = define("forsaken", "Spawn rate multiplier for Forsaken (forlorn hollows). Default: 1.0");
         BUILDER.pop();
 
         BUILDER.push("candy_cavity");
-        CANDICORN = BUILDER.comment("Spawn rate multiplier for Candicorn (candy cavity). Default: 1.0").defineInRange("candicorn", 1.0D, 0.0D, 10.0D);
-        GUMMY_BEAR = BUILDER.comment("Spawn rate multiplier for Gummy Bear (candy cavity). Default: 1.0").defineInRange("gummy_bear", 1.0D, 0.0D, 10.0D);
-        CANIAC = BUILDER.comment("Spawn rate multiplier for Caniac (candy cavity). Default: 1.0").defineInRange("caniac", 1.0D, 0.0D, 10.0D);
-        GUMBEEPER = BUILDER.comment("Spawn rate multiplier for Gumbeeper (candy cavity). Default: 1.0").defineInRange("gumbeeper", 1.0D, 0.0D, 10.0D);
-        GUM_WORM = BUILDER.comment("Spawn rate multiplier for Gum Worm (candy cavity). Default: 1.0").defineInRange("gum_worm", 1.0D, 0.0D, 10.0D);
-        CARAMEL_CUBE = BUILDER.comment("Spawn rate multiplier for Caramel Cube (candy cavity). Default: 1.0").defineInRange("caramel_cube", 1.0D, 0.0D, 10.0D);
-        LICOWITCH = BUILDER.comment("Spawn rate multiplier for Licowitch (candy cavity). Default: 1.0").defineInRange("licowitch", 1.0D, 0.0D, 10.0D);
-        GINGERBREAD_MAN = BUILDER.comment("Spawn rate multiplier for Gingerbread Man (candy cavity). Default: 1.0").defineInRange("gingerbread_man", 1.0D, 0.0D, 10.0D);
-        SWEETISH_FISH = BUILDER.comment("Spawn rate multiplier for Sweetish Fish (candy cavity). Default: 1.0").defineInRange("sweetish_fish", 1.0D, 0.0D, 10.0D);
+        CANDICORN = define("candicorn", "Spawn rate multiplier for Candicorn (candy cavity). Default: 1.0");
+        GUMMY_BEAR = define("gummy_bear", "Spawn rate multiplier for Gummy Bear (candy cavity). Default: 1.0");
+        CANIAC = define("caniac", "Spawn rate multiplier for Caniac (candy cavity). Default: 1.0");
+        GUMBEEPER = define("gumbeeper", "Spawn rate multiplier for Gumbeeper (candy cavity). Default: 1.0");
+        GUM_WORM = define("gum_worm", "Spawn rate multiplier for Gum Worm (candy cavity). Default: 1.0");
+        CARAMEL_CUBE = define("caramel_cube", "Spawn rate multiplier for Caramel Cube (candy cavity). Default: 1.0");
+        LICOWITCH = define("licowitch", "Spawn rate multiplier for Licowitch (candy cavity). Default: 1.0");
+        GINGERBREAD_MAN = define("gingerbread_man", "Spawn rate multiplier for Gingerbread Man (candy cavity). Default: 1.0");
+        SWEETISH_FISH = define("sweetish_fish", "Spawn rate multiplier for Sweetish Fish (candy cavity). Default: 1.0");
         BUILDER.pop();
 
         BUILDER.push("special");
-        LUXTRUCTOSAURUS = BUILDER.comment("Spawn rate multiplier for Luxtructosaurus (surface boss). Default: 1.0").defineInRange("luxtructosaurus", 1.0D, 0.0D, 10.0D);
-        TREMORZILLA = BUILDER.comment("Spawn rate multiplier for Tremorzilla (primordial boss). Default: 1.0").defineInRange("tremorzilla", 1.0D, 0.0D, 10.0D);
+        LUXTRUCTOSAURUS = define("luxtructosaurus", "Spawn rate multiplier for Luxtructosaurus (surface boss). Default: 1.0");
+        TREMORZILLA = define("tremorzilla", "Spawn rate multiplier for Tremorzilla (primordial boss). Default: 1.0");
         BUILDER.pop();
 
         BUILDER.pop(); // spawn_multipliers
@@ -200,23 +221,26 @@ public class Config {
         MULTIPLIER_MAP.put("alexscaves:tremorzilla", TREMORZILLA);
     }
 
+    public static Map<String, ForgeConfigSpec.DoubleValue> entries() {
+        return MULTIPLIER_MAP;
+    }
+
     public static double getMultiplier(EntityType<?> entityType) {
+        ForgeConfigSpec.DoubleValue config = getEntry(entityType);
+        return config == null ? 1.0D : config.get();
+    }
+
+    private static ForgeConfigSpec.DoubleValue getEntry(EntityType<?> entityType) {
         ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(entityType);
-        if (id != null) {
-            ForgeConfigSpec.DoubleValue config = MULTIPLIER_MAP.get(id.toString());
-            if (config != null) {
-                return config.get();
-            }
-        }
-        return 1.0D;
+        return id == null ? null : MULTIPLIER_MAP.get(id.toString());
     }
 
     @SubscribeEvent
     public static void onLoad(final ModConfigEvent event) {
-        if (event.getConfig().getModId().equals(alexscavessaccuratemobspawn.MOD_ID)) {
-            if (event instanceof ModConfigEvent.Reloading) {
-                alexscavessaccuratemobspawn.LOGGER.info("Spawn multipliers config reloaded. Changes take effect for next spawns.");
-            }
+        if (event.getConfig().getModId().equals(alexscavessaccuratemobspawn.MOD_ID)
+                && event instanceof ModConfigEvent.Reloading) {
+            SpawnEventHandler.onConfigReload();
+            alexscavessaccuratemobspawn.LOGGER.info("Spawn multipliers config reloaded. Changes take effect for next spawns.");
         }
     }
 }

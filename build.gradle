@@ -141,6 +141,9 @@ dependencies {
     // Alex's Caves dependency from CurseForge
     implementation fg.deobf("curse.maven:alexs-caves-924854:5152073")
 
+    // Optional in-game configuration screen
+    compileOnly files("libs/neoconfigurationscreenport-0.7.7-forge-1.20.1-dev.jar")
+
     // For more info:
     // http://www.gradle.org/docs/current/userguide/artifact_dependencies_tutorial.html
     // http://www.gradle.org/docs/current/userguide/dependency_management.html
