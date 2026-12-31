@@ -1,5 +1,8 @@
 # Alex's Accurate Mob Spawn
 
+[![CurseForge Downloads](https://img.shields.io/curseforge/dt/1614694?style=for-the-badge&logo=curseforge&logoColor=white&label=CurseForge&color=f16436)](https://www.curseforge.com/minecraft/mc-mods/alexs-caves-mobs-accurate-mob-spawn)
+[![MOD百科](https://img.shields.io/badge/Mod百科-查看-blue?style=for-the-badge&logo=readthedocs&logoColor=white)](https://www.mcmod.cn/class/28917.html)
+
 > Control **how many** mobs spawn at once and **how often** they are picked for a natural spawn —
 > for **any** mob, vanilla or modded, through plain TOML files.
 > Built in defaults cover vanilla, Alex's Caves and Alex's Mobs; you can drop in your own files to
@@ -19,7 +22,7 @@
 | Loader | Forge 47 or newer |
 | Dependencies | **none required** (Alex's Caves / Alex's Mobs are optional; the built in defaults become useful once they are installed) |
 | Author | Huziyang520 |
-| License | LGPL-3.0-only |
+| License | GPL-3.0-only |
 
 ### 1. Two independent features
 
@@ -400,7 +403,7 @@ If the old file cannot be parsed the mod leaves it untouched and only logs the p
 
 ### 7. License and feedback
 
-- License: **LGPL-3.0-only** (see `LICENSE.txt`).
+- License: **GPL-3.0-only** (see `LICENSE.txt`).
 - Author: **Huziyang520**
 - Feedback and issues: `https://issue.mengcai.online/`
 
@@ -419,7 +422,7 @@ If the old file cannot be parsed the mod leaves it untouched and only logs the p
 | 加载器 | Forge 47 及以上 |
 | 前置 | **无强制前置**（Alex's Caves / Alex's Mobs 为可选，装了会用上内置默认条目） |
 | 作者 | Huziyang520 |
-| 许可证 | LGPL-3.0-only |
+| 许可证 | GPL-3.0-only |
 
 ---
 
@@ -820,6 +823,6 @@ Alex's Mobs 的全部 116 个实体（含部件、投射物、载具）都已预
 
 ## 7. 许可与反馈
 
-- 许可证：**LGPL-3.0-only**（见 `LICENSE.txt`）。
+- 许可证：**GPL-3.0-only**（见 `LICENSE.txt`）。
 - 作者：**Huziyang520**
 - 反馈与问题：`https://issue.mengcai.online/`
