@@ -239,7 +239,6 @@ public class Config {
     public static void onLoad(final ModConfigEvent event) {
         if (event.getConfig().getModId().equals(alexscavessaccuratemobspawn.MOD_ID)
                 && event instanceof ModConfigEvent.Reloading) {
-            SpawnEventHandler.onConfigReload();
             alexscavessaccuratemobspawn.LOGGER.info("Spawn multipliers config reloaded. Changes take effect for next spawns.");
         }
     }
