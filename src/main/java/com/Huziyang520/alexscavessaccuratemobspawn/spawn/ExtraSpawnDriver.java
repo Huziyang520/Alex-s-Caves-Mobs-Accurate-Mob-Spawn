@@ -1,5 +1,6 @@
 package com.Huziyang520.alexscavessaccuratemobspawn.spawn;
 
+import com.Huziyang520.alexscavessaccuratemobspawn.Config;
 import com.Huziyang520.alexscavessaccuratemobspawn.SpawnEventHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -29,7 +30,7 @@ import java.util.WeakHashMap;
  *
  * <h2>Kept spread out on purpose</h2>
  * An attempt is not a copy next to the original spawn. Each one picks a random direction and a random
- * distance of {@value #MIN_RADIUS} to {@value #MAX_RADIUS} blocks around the anchor, then the position is
+ * distance around the anchor (configured by {@code general.extraSpawnRadius}), then the position is
  * validated the way vanilla validates a natural spawn: the biome must really list this mob, the
  * placement rules must pass, the spot must be free. Several candidates are tried per individual and a
  * failed attempt simply spawns nothing, exactly like a vanilla attempt that fails.
@@ -37,9 +38,9 @@ import java.util.WeakHashMap;
  * <h2>Budget</h2>
  * The individuals created here do <b>not</b> count towards the vanilla mob cap, so the vanilla spawn
  * cycle keeps giving every other mob its full, unchanged share. To keep that from running away this
- * library enforces its own hard ceiling of {@value #MAX_EXTRA_ALIVE} extra individuals per mob category
- * around the anchor, and never adds more than {@value #MAX_EXTRA_PER_SPAWN} individuals for one natural
- * spawn (the probability value is capped at 100, so at most 99 are ever requested).
+ * library enforces its own hard ceiling of {@value #MAX_EXTRA_ALIVE} extra individuals (also capped by
+ * {@code general.maxNearbyExtraMobs}) around the anchor, and never adds more than
+ * {@code general.maxExtraGroupSize} individuals for one natural spawn.
  */
 public final class ExtraSpawnDriver {
 
@@ -49,9 +50,14 @@ public final class ExtraSpawnDriver {
     /** Hard ceiling for extra individuals this library keeps alive around one anchor. */
     public static final int MAX_EXTRA_ALIVE = 100;
 
-    /** Radius the extra attempts look in; large enough to stay spread out. */
-    private static final int MIN_RADIUS = 8;
-    private static final int MAX_RADIUS = 48;
+    /** Radius the extra attempts look in, read from the config. */
+    private static int minRadius() {
+        return Math.max(2, Math.min(8, Config.EXTRA_SPAWN_RADIUS.get() / 4));
+    }
+
+    private static int maxRadius() {
+        return Math.max(minRadius() + 1, Config.EXTRA_SPAWN_RADIUS.get() * 2);
+    }
 
     /** Position candidates per extra individual. */
     private static final int CANDIDATES = 12;
@@ -80,11 +86,12 @@ public final class ExtraSpawnDriver {
      * @return how many individuals were actually created.
      */
     public static int spawnExtra(ServerLevel level, EntityType<?> type, BlockPos anchor, int desired) {
-        if (desired <= 0) {
+        if (desired <= 0 || Config.MAX_EXTRA_GROUP_SIZE.get() <= 0) {
             return 0;
         }
         MobCategory category = type.getCategory();
-        int attempts = Math.min(Math.min(desired, MAX_EXTRA_PER_SPAWN), aliveBudget(level, category, anchor));
+        int attempts = Math.min(Math.min(desired, Config.MAX_EXTRA_GROUP_SIZE.get()),
+                aliveBudget(level, category, anchor, Config.MAX_NEARBY_EXTRA_MOBS.get()));
         if (attempts <= 0) {
             return 0;
         }
@@ -100,7 +107,7 @@ public final class ExtraSpawnDriver {
     }
 
     /** @return how many more individuals this library may add around {@code anchor} for that category. */
-    private static int aliveBudget(ServerLevel level, MobCategory category, BlockPos anchor) {
+    private static int aliveBudget(ServerLevel level, MobCategory category, BlockPos anchor, int maxAlive) {
         AABB area = new AABB(anchor).inflate(BUDGET_RADIUS);
         int alive = 0;
         synchronized (OUR_EXTRAS) {
@@ -110,7 +117,7 @@ public final class ExtraSpawnDriver {
                 }
             }
         }
-        return Math.max(0, MAX_EXTRA_ALIVE - alive);
+        return Math.max(0, Math.min(maxAlive, MAX_EXTRA_ALIVE) - alive);
     }
 
     private static boolean tryPlaceOne(ServerLevel level, EntityType<?> type, MobCategory category,
@@ -131,10 +138,12 @@ public final class ExtraSpawnDriver {
 
             mob.moveTo(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D, random.nextFloat() * 360.0F, 0.0F);
             SpawnEventHandler.beginModuleSpawn(mob);
+            SpawnEventHandler.beginModuleCheck();
             try {
                 mob.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.NATURAL, null, null);
                 level.addFreshEntityWithPassengers(mob);
             } finally {
+                SpawnEventHandler.endModuleCheck();
                 SpawnEventHandler.endModuleSpawn(mob);
             }
             OUR_EXTRAS.add(mob);
@@ -146,7 +155,7 @@ public final class ExtraSpawnDriver {
     /** A random, loaded, spread out position around the anchor, or {@code null} when none is usable. */
     private static BlockPos candidatePos(ServerLevel level, BlockPos anchor, RandomSource random) {
         double angle = random.nextDouble() * Math.PI * 2.0D;
-        double distance = MIN_RADIUS + random.nextDouble() * (MAX_RADIUS - MIN_RADIUS);
+        double distance = minRadius() + random.nextDouble() * (maxRadius() - minRadius());
         int x = Mth.floor(anchor.getX() + Math.cos(angle) * distance);
         int z = Mth.floor(anchor.getZ() + Math.sin(angle) * distance);
         if (!level.hasChunkAt(new BlockPos(x, anchor.getY(), z))) {
@@ -186,12 +195,14 @@ public final class ExtraSpawnDriver {
             return false;
         }
         boolean ok;
+        SpawnEventHandler.beginModuleCheck();
         try {
             mob.moveTo(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D, 0.0F, 0.0F);
             ok = level.noCollision(mob)
                     && mob.checkSpawnObstruction(level)
                     && mob.checkSpawnRules(level, MobSpawnType.NATURAL);
         } finally {
+            SpawnEventHandler.endModuleCheck();
             mob.discard();
         }
         return ok;

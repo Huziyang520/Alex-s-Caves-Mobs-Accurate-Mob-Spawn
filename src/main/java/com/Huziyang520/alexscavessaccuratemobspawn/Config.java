@@ -73,7 +73,6 @@ public class Config {
     public static final ForgeConfigSpec.DoubleValue LUXTRUCTOSAURUS;
     public static final ForgeConfigSpec.DoubleValue TREMORZILLA;
 
-    public static final ForgeConfigSpec.BooleanValue REAL_FREQUENCY;
     public static final ForgeConfigSpec.IntValue MAX_EXTRA_COPIES;
     public static final ForgeConfigSpec.IntValue MAX_NEARBY_EXTRA_MOBS;
     public static final ForgeConfigSpec.IntValue MAX_EXTRA_GROUP_SIZE;
@@ -92,12 +91,11 @@ public class Config {
     static {
         BUILDER.push("general");
         CONFIG_VERSION = BUILDER.comment("Internal marker for one-time config migration.").defineInRange("configVersion", 2, 0, Integer.MAX_VALUE);
-        REAL_FREQUENCY = BUILDER.comment("When true, values above 1.0 also scale natural spawn frequency via spawn weights.").define("realFrequency", true);
-        MAX_EXTRA_COPIES = BUILDER.comment("Cap on extra copies per natural spawn.").defineInRange("maxExtraCopies", 16, 0, 50);
-        MAX_NEARBY_EXTRA_MOBS = BUILDER.comment("Cap on extra living mobs near a spawn point.").defineInRange("maxNearbyExtraMobs", 64, 0, 256);
+        MAX_EXTRA_COPIES = BUILDER.comment("Maximum extra occurrences allowed in a single natural spawn for multipliers above 1.0.").defineInRange("maxExtraCopies", 16, 0, 100);
+        MAX_NEARBY_EXTRA_MOBS = BUILDER.comment("Cap on extra living mobs near a spawn point before extra natural spawn attempts pause.").defineInRange("maxNearbyExtraMobs", 64, 0, 256);
         MAX_EXTRA_GROUP_SIZE = BUILDER.comment("Cap on extra individuals allowed in one natural spawn group.").defineInRange("maxExtraGroupSize", 32, 0, 100);
         MAX_EXTRA_ATTEMPTS_PER_TICK = BUILDER.comment("Maximum extra natural spawn attempts per server tick.").defineInRange("maxExtraAttemptsPerTick", 8, 1, 64);
-        EXTRA_SPAWN_RADIUS = BUILDER.comment("Radius in blocks around the origin for extra placement attempts.").defineInRange("extraSpawnRadius", 24, 2, 64);
+        EXTRA_SPAWN_RADIUS = BUILDER.comment("Base radius in blocks around the origin for spread-out extra natural spawn attempts.").defineInRange("extraSpawnRadius", 24, 2, 64);
         BUILDER.pop();
 
         BUILDER.push("spawn_multipliers");

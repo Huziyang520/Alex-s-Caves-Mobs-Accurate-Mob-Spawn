@@ -2,11 +2,11 @@ package com.Huziyang520.alexscavessaccuratemobspawn;
 
 import com.Huziyang520.alexscavessaccuratemobspawn.spawn.ExtraSpawnDriver;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraftforge.event.TickEvent;
@@ -26,14 +26,13 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 public final class SpawnEventHandler {
 
     private static final int MAX_PENDING = 4096;
-    private static final int PENDING_PER_TICK = 8;
-    private static final ThreadLocal<Boolean> SPAWNING_COPY = ThreadLocal.withInitial(() -> false);
     private static final Map<Entity, MobSpawnType> ORIGINS = Collections.synchronizedMap(new WeakHashMap<>());
     private static final Set<Entity> MODULE_SPAWNS = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
     private static final Set<Entity> PRE_JUDGED = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
     private static final Set<Entity> WORLDGEN_CREATED = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
     private static final ThreadLocal<Integer> WORLDGEN_DEPTH = ThreadLocal.withInitial(() -> 0);
-    private static final Queue<Object> PENDING = new ConcurrentLinkedQueue<>();
+    private static final ThreadLocal<Boolean> MODULE_CHECK = ThreadLocal.withInitial(() -> false);
+    private static final Queue<PendingExtra> PENDING = new ConcurrentLinkedQueue<>();
 
     private SpawnEventHandler() {
     }
@@ -46,6 +45,14 @@ public final class SpawnEventHandler {
         MODULE_SPAWNS.remove(mob);
     }
 
+    public static void beginModuleCheck() {
+        MODULE_CHECK.set(true);
+    }
+
+    public static void endModuleCheck() {
+        MODULE_CHECK.set(false);
+    }
+
     public static void beginWorldgenSpawn() {
         WORLDGEN_DEPTH.set(WORLDGEN_DEPTH.get() + 1);
     }
@@ -55,7 +62,7 @@ public final class SpawnEventHandler {
     }
 
     public static void recordWorldgenCreated(Entity entity) {
-        if (entity != null && WORLDGEN_DEPTH.get() > 0) {
+        if (entity != null && WORLDGEN_DEPTH.get() > 0 && !MODULE_CHECK.get()) {
             WORLDGEN_CREATED.add(entity);
         }
     }
@@ -68,15 +75,17 @@ public final class SpawnEventHandler {
 
     @SubscribeEvent
     public static void onPositionCheck(MobSpawnEvent.PositionCheck event) {
-        recordOrigin(event.getEntity(), event.getSpawnType());
+        if (!MODULE_CHECK.get()) {
+            recordOrigin(event.getEntity(), event.getSpawnType());
+        }
     }
 
     @SubscribeEvent
     public static void onEntityJoinLevel(EntityJoinLevelEvent event) {
-        if (event.getLevel().isClientSide()) {
+        if (event.getLevel().isClientSide() || event.loadedFromDisk()) {
             return;
         }
-        if (!(event.getEntity() instanceof Mob mob)) {
+        if (!(event.getEntity() instanceof Mob mob) || MODULE_SPAWNS.contains(mob)) {
             return;
         }
         MobSpawnType origin = ORIGINS.remove(mob);
@@ -84,20 +93,14 @@ public final class SpawnEventHandler {
             origin = MobSpawnType.CHUNK_GENERATION;
         }
         if (PRE_JUDGED.remove(mob)) {
-            if (!MODULE_SPAWNS.contains(mob)) {
-                applyMultiplier(event, mob);
-            }
             return;
         }
-        if (!MODULE_SPAWNS.contains(mob) && applyNaturalFrequency(event, mob, origin)) {
-            return;
-        }
-        applyMultiplier(event, mob);
+        applyNaturalFrequency(event, mob, origin);
     }
 
     public static boolean shouldVoidBeforeAdding(Mob mob, net.minecraft.world.level.LevelAccessor level,
                                                  MobSpawnType spawnType) {
-        if (!isNatural(spawnType)) {
+        if (MODULE_CHECK.get() || MODULE_SPAWNS.contains(mob) || !isNatural(spawnType)) {
             return false;
         }
         double multiplier = Config.getMultiplier(mob.getType());
@@ -108,7 +111,11 @@ public final class SpawnEventHandler {
             return true;
         }
         if (multiplier < 1.0D) {
-            return mob.getRandom().nextDouble() > multiplier;
+            boolean cancel = mob.getRandom().nextDouble() > multiplier;
+            if (!cancel) {
+                PRE_JUDGED.add(mob);
+            }
+            return cancel;
         }
         queueExtraSpawns(level, mob, multiplier);
         PRE_JUDGED.add(mob);
@@ -144,7 +151,7 @@ public final class SpawnEventHandler {
         if (mob.getRandom().nextDouble() < (multiplier - Mth.floor(multiplier))) {
             extra++;
         }
-        extra = Math.min(extra, ExtraSpawnDriver.MAX_EXTRA_PER_SPAWN);
+        extra = Math.min(extra, Config.MAX_EXTRA_COPIES.get());
         if (extra <= 0) {
             return;
         }
@@ -154,79 +161,19 @@ public final class SpawnEventHandler {
         }
     }
 
-    private static void applyMultiplier(EntityJoinLevelEvent event, Mob mob) {
-        if (SPAWNING_COPY.get()) {
-            return;
-        }
-        if (!(event.getLevel() instanceof ServerLevel level)) {
-            return;
-        }
-        CompoundTag tag = new CompoundTag();
-        mob.saveWithoutId(tag);
-        PENDING.add(new PendingCopies(level, mob.getType(), mob.blockPosition().immutable(), tag,
-                Config.getMultiplier(mob.getType())));
-    }
-
     @SubscribeEvent
     public static void onServerTick(TickEvent.ServerTickEvent event) {
         if (event.phase != TickEvent.Phase.END) {
             return;
         }
-        int budget = Math.min(Config.MAX_EXTRA_ATTEMPTS_PER_TICK.get(), PENDING_PER_TICK + 8);
+        int budget = Config.MAX_EXTRA_ATTEMPTS_PER_TICK.get();
         for (int i = 0; i < budget; i++) {
-            Object task = PENDING.poll();
+            PendingExtra task = PENDING.poll();
             if (task == null) {
                 return;
             }
-            if (task instanceof PendingExtra extra) {
-                ExtraSpawnDriver.spawnExtra(extra.level, extra.type, extra.anchor, extra.count);
-            } else if (task instanceof PendingCopies copies) {
-                spawnCopies(copies);
-            }
+            ExtraSpawnDriver.spawnExtra(task.level, task.type, task.anchor, task.count);
         }
-    }
-
-    private static void spawnCopies(PendingCopies task) {
-        if (task.multiplier <= 1.0D) {
-            return;
-        }
-        int copies = Math.min((int) task.multiplier - 1, Config.MAX_EXTRA_COPIES.get());
-        if (task.multiplier - (int) task.multiplier > 0.0D && levelRandom(task.level).nextDouble() < task.multiplier - (int) task.multiplier) {
-            copies++;
-        }
-        if (copies <= 0) {
-            return;
-        }
-        SPAWNING_COPY.set(true);
-        try {
-            for (int i = 0; i < copies; i++) {
-                Entity created = task.type.create(task.level);
-                if (!(created instanceof Mob copy)) {
-                    if (created != null) {
-                        created.discard();
-                    }
-                    continue;
-                }
-                copy.load(task.tag);
-                copy.moveTo(task.pos.getX() + 0.5D + (task.level.random.nextDouble() - 0.5D) * 2.0D,
-                        task.pos.getY() + 0.5D, task.pos.getZ() + 0.5D + (task.level.random.nextDouble() - 0.5D) * 2.0D,
-                        task.level.random.nextFloat() * 360.0F, 0.0F);
-                beginModuleSpawn(copy);
-                try {
-                    if (task.level.addFreshEntity(copy)) {
-                        ExtraSpawnDriver.markExtra(copy);
-                    }
-                } finally {
-                    endModuleSpawn(copy);
-                }
-            }
-        } finally {
-            SPAWNING_COPY.set(false);
-        }
-    }
-
-    private static net.minecraft.util.RandomSource levelRandom(ServerLevel level) {
-        return level.random;
     }
 
     private static boolean isNatural(MobSpawnType type) {
@@ -243,11 +190,6 @@ public final class SpawnEventHandler {
         return null;
     }
 
-    private record PendingExtra(ServerLevel level, net.minecraft.world.entity.EntityType<?> type,
-                                BlockPos anchor, int count) {
-    }
-
-    private record PendingCopies(ServerLevel level, net.minecraft.world.entity.EntityType<?> type,
-                                 BlockPos pos, CompoundTag tag, double multiplier) {
+    private record PendingExtra(ServerLevel level, EntityType<?> type, BlockPos anchor, int count) {
     }
 }
